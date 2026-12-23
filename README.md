@@ -67,6 +67,8 @@ npm run build
 | `discord_list_dms` | List DM conversations |
 | `discord_user_info` | User profile with server roles |
 
+To search by author, pass their Discord user ID as `author` to `discord_search` or `discord_find_message`. Read a channel or search by content to find the author's ID in the message output.
+
 ## Configuration
 
 | Environment Variable | Required | Description |
@@ -77,10 +79,9 @@ npm run build
 
 ## Design choices
 
-- **Plain text output** — no raw JSON. Messages formatted as `[2024-01-15 14:32] alice: content`. IDs always inline for tool chaining.
+- **Plain text output** — messages include the author and message IDs for use in other tools.
 - **No discord.js** — raw `fetch` against Discord API v10. Zero runtime deps beyond MCP SDK.
 - **Rate limit handling** — one request per second, automatic retry with `retry_after` + jitter, up to 3 attempts.
-- **Search is the star** — accepts usernames (resolved to IDs internally), date strings (`YYYY-MM-DD` converted to snowflakes), and all Discord search filters.
 - **Conservative defaults** — 25 messages per read, not 100. Keeps output manageable for AI.
 
 ## License

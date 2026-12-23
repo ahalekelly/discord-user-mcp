@@ -3,7 +3,7 @@ import { z } from "zod";
 import { DiscordAPIError, type DiscordClient } from "../client.js";
 import { formatMessage, formatSearchResults } from "../formatters.js";
 import {
-  resolveAuthor,
+  authorFilter,
   resolveGuildId,
   scanChannelMessages,
   toolError,
@@ -43,12 +43,7 @@ export function registerSearchTools(
         .string()
         .optional()
         .describe("Search message content for this text."),
-      author: z
-        .string()
-        .optional()
-        .describe(
-          "Filter by author — accepts a username or user ID.",
-        ),
+      author: authorFilter,
       channel_id: z
         .string()
         .optional()
@@ -80,21 +75,9 @@ export function registerSearchTools(
         .optional()
         .describe("Result order (default newest)."),
     },
-    async ({ guild_id, content, author, channel_id, has, before, after, limit, sort }) => {
+    async ({ guild_id, content, author: authorId, channel_id, has, before, after, limit, sort }) => {
       const id = resolveGuildId(guild_id);
       if (typeof id !== "string") return id;
-
-      // Resolve author username to ID
-      let authorId: string | undefined;
-      if (author) {
-        const resolved = await resolveAuthor(client, id, author);
-        if (!resolved) {
-          return toolError(
-            `Could not find user "${author}" in this server. Try using their user ID instead.`,
-          );
-        }
-        authorId = resolved;
-      }
 
       // Convert date strings to snowflakes
       let minId: string | undefined;

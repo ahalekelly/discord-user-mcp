@@ -31,6 +31,12 @@ export function displayName(user: User): string {
 
 // ── Messages ──
 
+function formatMessageAuthor(user: User): string {
+  const name = displayName(user);
+  const username = name === user.username ? "" : `@${user.username}, `;
+  return `${name} (${username}user ID: ${user.id})`;
+}
+
 function formatAttachment(a: Attachment): string {
   const sizeMB = (a.size / (1024 * 1024)).toFixed(1);
   return `[file: ${a.filename}, ${sizeMB}MB]`;
@@ -44,9 +50,9 @@ function formatEmbed(e: Embed): string {
 
 export function formatMessage(msg: Message): string {
   const ts = formatTimestamp(msg.timestamp);
-  const author = displayName(msg.author);
+  const author = formatMessageAuthor(msg.author);
 
-  let prefix = `${ts} ${author} (ID: ${msg.id})`;
+  let prefix = `${ts} ${author} (message ID: ${msg.id})`;
   if (msg.referenced_message) {
     prefix += ` (replying to ${displayName(msg.referenced_message.author)})`;
   }
@@ -244,14 +250,14 @@ export function formatSearchResults(
     if (!match) continue;
 
     const ts = formatTimestamp(match.timestamp);
-    const author = displayName(match.author);
+    const author = formatMessageAuthor(match.author);
     const content =
       match.content.length > 300
         ? match.content.slice(0, 300) + "..."
         : match.content;
 
     lines.push(
-      `${i + 1}. ${ts} ${author} (ID: ${match.id}, channel: ${match.channel_id}):`,
+      `${i + 1}. ${ts} ${author} (message ID: ${match.id}, channel: ${match.channel_id}):`,
     );
     lines.push(`   ${content}`);
     if (match.attachments.length > 0) {

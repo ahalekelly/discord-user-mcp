@@ -1,4 +1,5 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { z } from "zod";
 import type { DiscordClient } from "../client.js";
 import type { Message } from "../types.js";
 
@@ -24,30 +25,11 @@ export function resolveGuildId(
   return id;
 }
 
-/**
- * Resolve an author parameter to a user ID.
- * If it looks like a snowflake (all digits), use directly.
- * Otherwise search guild members by username.
- */
-export async function resolveAuthor(
-  client: DiscordClient,
-  guildId: string,
-  author: string,
-): Promise<string | null> {
-  if (/^\d+$/.test(author)) return author;
-
-  const members = await client.searchGuildMembers(guildId, author, 5);
-  if (members.length === 0) return null;
-
-  // Exact match preferred
-  const exact = members.find(
-    (m) =>
-      m.user.username.toLowerCase() === author.toLowerCase() ||
-      m.user.global_name?.toLowerCase() === author.toLowerCase() ||
-      m.nick?.toLowerCase() === author.toLowerCase(),
-  );
-  return exact ? exact.user.id : members[0]!.user.id;
-}
+export const authorFilter = z
+  .string()
+  .regex(/^\d{17,20}$/, "Use the author's Discord user ID, shown in message output.")
+  .optional()
+  .describe("Filter by Discord user ID. Read or search for a message to find its author's user ID.");
 
 /**
  * Scan channel messages using the regular messages endpoint.

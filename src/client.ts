@@ -128,16 +128,6 @@ export class DiscordClient {
     return this.get(`/guilds/${id(guildId)}/members/${id(userId)}`);
   }
 
-  searchGuildMembers(
-    guildId: string,
-    query: string,
-    limit = 10,
-  ): Promise<GuildMember[]> {
-    return this.get(
-      `/guilds/${id(guildId)}/members/search?query=${encodeURIComponent(query)}&limit=${limit}`,
-    );
-  }
-
   // ── Channels ──
 
   getChannel(channelId: string): Promise<Channel> {

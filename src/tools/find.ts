@@ -3,7 +3,7 @@ import { z } from "zod";
 import { DiscordAPIError, type DiscordClient } from "../client.js";
 import { formatMessage } from "../formatters.js";
 import {
-  resolveAuthor,
+  authorFilter,
   resolveGuildId,
   scanChannelMessages,
   toolError,
@@ -43,10 +43,7 @@ export function registerFindTools(
         .describe(
           "Channel ID. Required for 403 fallback. Recommended to always provide.",
         ),
-      author: z
-        .string()
-        .optional()
-        .describe("Filter by author — username or user ID."),
+      author: authorFilter,
       content: z
         .string()
         .optional()
@@ -66,21 +63,9 @@ export function registerFindTools(
         .optional()
         .describe("Number of results (1-25, default 25)."),
     },
-    async ({ guild_id, channel_id, author, content, before, after, limit }) => {
+    async ({ guild_id, channel_id, author: authorId, content, before, after, limit }) => {
       const id = resolveGuildId(guild_id);
       if (typeof id !== "string") return id;
-
-      // Resolve author username to ID
-      let authorId: string | undefined;
-      if (author) {
-        const resolved = await resolveAuthor(client, id, author);
-        if (!resolved) {
-          return toolError(
-            `Could not find user "${author}" in this server. Try using their user ID instead.`,
-          );
-        }
-        authorId = resolved;
-      }
 
       // Convert date strings to snowflakes
       let minId: string | undefined;
